@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>豚骨屋 — 日式拉面</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* ===== Reset & Base ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: "Hiragino Sans", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+            background: #fff;
+            color: #282828;
+            line-height: 1.6;
+        }
+        a { text-decoration: none; color: inherit; }
+        img { display: block; max-width: 100%; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+
+        /* ===== Navbar ===== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            z-index: 1000;
+            background: rgba(40, 40, 40, 0.95);
+            transition: background 0.3s ease, backdrop-filter 0.3s ease;
+            backdrop-filter: none;
+        }
+        .navbar.scrolled {
+            background: rgba(40, 40, 40, 0.85);
+            backdrop-filter: blur(8px);
+        }
+        .navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            color: #E8B36C;
+        }
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a {
+            color: #f0f0f0;
+            font-size: 0.95rem;
+            position: relative;
+            padding: 4px 0;
+            transition: color 0.25s;
+        }
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0; bottom: 0;
+            width: 0; height: 2px;
+            background: #E8B36C;
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: #E8B36C; }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 4px;
+        }
+        .hamburger span {
+            display: block;
+            width: 26px; height: 2px;
+            background: #E8B36C;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .hamburger.active span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.active span:nth-child(2) { opacity: 0; }
+        .hamburger.active span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, #1a1a1a 0%, #282828 40%, #3a2a1a 100%);
+            position: relative;
+            overflow: hidden;
+            padding: 80px 20px 60px;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"%3E%3Ccircle cx="400" cy="300" r="280" fill="none" stroke="%23E8B36C" stroke-opacity="0.06" stroke-width="1"/%3E%3Ccircle cx="400" cy="300" r="200" fill="none" stroke="%23E8B36C" stroke-opacity="0.04" stroke-width="1"/%3E%3Ccircle cx="400" cy="300" r="120" fill="none" stroke="%23E8B36C" stroke-opacity="0.03" stroke-width="1"/%3E%3C/svg%3E') center/cover no-repeat;
+            pointer-events: none;
+        }
+        .hero-content { position: relative; z-index: 1; max-width: 700px; }
+        .hero-content h1 {
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: #E8B36C;
+            letter-spacing: 0.15em;
+            margin-bottom: 12px;
+        }
+        .hero-content .subtitle {
+            font-size: 1.8rem;
+            color: #f0f0f0;
+            letter-spacing: 0.3em;
+            margin-bottom: 12px;
+        }
+        .hero-content .subtitle-en {
+            font-size: 1rem;
+            color: rgba(240,240,240,0.55);
+            letter-spacing: 0.2em;
+            margin-bottom: 36px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 44px;
+            border: 2px solid #E8B36C;
+            color: #E8B36C;
+            font-size: 1rem;
+            letter-spacing: 0.15em;
+            transition: all 0.3s ease;
+            background: transparent;
+            cursor: pointer;
+        }
+        .btn:hover {
+            background: #E8B36C;
+            color: #282828;
+        }
+
+        /* ===== Section Common ===== */
+        section { padding: 90px 0; }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: 0.15em;
+            margin-bottom: 12px;
+        }
+        .section-title span { color: #E8B36C; }
+        .section-divider {
+            width: 50px; height: 3px;
+            background: #E8B36C;
+            margin: 0 auto 50px;
+        }
+
+        /* ===== Menu ===== */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 32px;
+        }
+        .menu-card {
+            background: #fafafa;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .menu-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+        }
+        .menu-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        .menu-card:hover img { transform: scale(1.05); }
+        .menu-card-body { padding: 20px 24px 28px; }
+        .menu-card-body h3 {
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .menu-card-body h3 .price {
+            color: #E8B36C;
+            font-weight: 700;
+        }
+        .menu-card-body p {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+
+        /* ===== About ===== */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+        .about-text p {
+            margin-bottom: 16px;
+            color: #444;
+            font-size: 0.95rem;
+        }
+        .about-text strong { color: #282828; }
+        .about-img {
+            width: 100%;
+            height: 360px;
+            background: #e0ddd8;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.9rem;
+        }
+        .about-img img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ===== Gallery ===== */
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .gallery-item {
+            height: 280px;
+            background: #e0ddd8;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            font-size: 0.9rem;
+        }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ===== Reservation / Contact ===== */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+            color: #555;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s;
+            background: #fff;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #E8B36C;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #282828;
+            color: #E8B36C;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            letter-spacing: 0.15em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .btn-submit:hover { background: #3a3a3a; }
+
+        .contact-info { padding-top: 8px; }
+        .contact-info .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 22px;
+            color: #444;
+            font-size: 0.95rem;
+        }
+        .contact-info .info-item i {
+            color: #E8B36C;
+            width: 20px;
+            font-size: 1.1rem;
+            margin-top: 3px;
+        }
+        .map-container {
+            margin-top: 24px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+        }
+        .map-container iframe { width: 100%; height: 220px; border: 0; }
+
+        /* ===== Footer ===== */
+        footer {
+            background: #282828;
+            color: rgba(240,240,240,0.65);
+            padding: 50px 0 30px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 36px;
+            margin-bottom: 36px;
+        }
+        .footer-grid h4 {
+            color: #E8B36C;
+            font-size: 0.95rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+        }
+        .footer-grid p, .footer-grid li {
+            font-size: 0.85rem;
+            line-height: 1.8;
+        }
+        .footer-grid ul { list-style: none; }
+        .footer-bottom {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 20px;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        /* ===== Modal ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .modal.open { display: flex; }
+        .modal img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 6px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .modal .close-btn {
+            position: absolute;
+            top: 30px; right: 40px;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .modal .close-btn:hover { color: #E8B36C; }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 64px; left: 0; width: 100%;
+                flex-direction: column;
+                background: rgba(40,40,40,0.97);
+                padding: 20px 0;
+                gap: 0;
+                transform: translateY(-110%);
+                transition: transform 0.35s ease;
+                align-items: center;
+            }
+            .nav-links.open { transform: translateY(0); }
+            .nav-links li { width: 100%; text-align: center; }
+            .nav-links a {
+                display: block;
+                padding: 14px 0;
+                font-size: 1rem;
+            }
+            .hamburger { display: flex; }
+
+            .hero-content h1 { font-size: 2.4rem; }
+            .hero-content .subtitle { font-size: 1.3rem; }
+
+            .about-grid,
+            .contact-grid,
+            .gallery-grid { grid-template-columns: 1fr; }
+
+            .about-img { height: 260px; }
+            .gallery-item { height: 220px; }
+
+            section { padding: 60px 0; }
+            .section-title { font-size: 1.6rem; }
+        }
+
+        @media (max-width: 480px) {
+            .hero-content h1 { font-size: 1.8rem; }
+            .hero-content .subtitle { font-size: 1rem; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .container { padding: 0 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== Navbar ===== -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <div class="logo">豚骨屋</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">首页</a></li>
+                <li><a href="#menu">菜单</a></li>
+                <li><a href="#about">关于</a></li>
+                <li><a href="#contact">预约</a></li>
+            </ul>
+            <button class="hamburger" id="hamburger" aria-label="菜单">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>豚骨屋</h1>
+            <p class="subtitle">一碗入魂，骨汤匠心</p>
+            <p class="subtitle-en">Tonkotsu — Crafted Broth, Pure Soul</p>
+            <a href="#menu" class="btn">查看菜单</a>
+        </div>
+    </section>
+
+    <!-- ===== Menu ===== -->
+    <section id="menu">
+        <div class="container">
+            <h2 class="section-title">— 招<span>牌</span>菜单 —</h2>
+            <div class="section-divider"></div>
+            <div class="menu-grid">
+                <div class="menu-card" onclick="openModal(this.querySelector('img'))">
+                    <img src="https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=600&h=400&fit=crop" alt="招牌豚骨拉面" loading="lazy">
+                    <div class="menu-card-body">
+                        <h3>招牌豚骨 <span class="price">¥48</span></h3>
+                        <p>每日熬制 18 小时的浓郁猪骨汤底，搭配叉烧、溏心蛋、海苔与葱花，浓厚醇香。</p>
+                    </div>
+                </div>
+                <div class="menu-card" onclick="openModal(this.querySelector('img'))">
+                    <img src="https://images.unsplash.com/photo-1557872943-16a5ac26437e?w=600&h=400&fit=crop" alt="辛辣味噌拉面" loading="lazy">
+                    <div class="menu-card-body">
+                        <h3>辛辣味噌 <span class="price">¥52</span></h3>
+                        <p>秘制味噌融合辣椒、芝麻与蒜蓉，汤底浓郁微辣，配以炙烤玉米和豆芽，层次丰富。</p>
+                    </div>
+                </div>
+                <div class="menu-card" onclick="openModal(this.querySelector('img'))">
+                    <img src="https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?w=600&h=400&fit=crop" alt="酱油清汤拉面" loading="lazy">
+                    <div class="menu-card-body">
+                        <h3>酱油清汤 <span class="price">¥42</span></h3>
+                        <p>鸡骨与昆布慢火吊出的清澈汤底，淋上秘制酱油，搭配笋干与烤海苔，清爽回甘。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== About ===== -->
+    <section id="about" style="background: #f9f8f6;">
+        <div class="container">
+            <h2 class="section-title">— 关<span>于</span>我们 —</h2>
+            <div class="section-divider"></div>
+            <div class="about-grid">
+                <div class="about-text">
+                    <p><strong>豚骨屋</strong> 创立于 2015 年，坚持"一碗入魂"的信念，将日本九州传统拉面工艺带到你的餐桌。</p>
+                    <p>我们选用 <strong>优质猪胫骨与脊骨</strong>，搭配北海道昆布、鹿儿岛蒜头，以 <strong>18 小时以上的文火熬煮</strong>，将骨胶原与鲜味完全释放，最终得到一锅浓郁而不油腻的奶白色豚骨汤底。</p>
+                    <p>面条选用定制的 <strong>高筋碱水直面</strong>，口感弹牙，客人可根据喜好选择 <strong>硬、正常、软</strong> 三种硬度。叉烧采用五花肉低温慢煮 6 小时，再以酱汁炙烤上色，入口即化。</p>
+                    <p>每一碗面都是现点现做，只为让你品尝到最真诚的一碗。</p>
+                </div>
+                <div class="about-img">
+                    <img src="https://images.unsplash.com/photo-1607305387299-a3d9611cd469?w=600&h=400&fit=crop" alt="后厨工作照" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Gallery ===== -->
+    <section id="gallery">
+        <div class="container">
+            <h2 class="section-title">— 店<span>内</span>环境 —</h2>
+            <div class="section-divider"></div>
+            <div class="gallery-grid">
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600&h=400&fit=crop" alt="店内环境 1" loading="lazy">
+                </div>
+                <div class="gallery-item">
+                    <img src="https://images.unsplash.com/photo-1579027989536-b7b1f875659b?w=600&h=400&fit=crop" alt="店内环境 2" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Contact / Reservation ===== -->
+    <section id="contact" style="background: #f9f8f6;">
+        <div class="container">
+            <h2 class="section-title">— 预<span>约</span> / 联系 —</h2>
+            <div class="section-divider"></div>
+            <div class="contact-grid">
+                <form id="reservationForm">
+                    <div class="form-group">
+                        <label for="name">姓名</label>
+                        <input type="text" id="name" placeholder="您的姓名" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">电话</label>
+                        <input type="tel" id="phone" placeholder="手机号码" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">预约日期</label>
+                        <input type="date" id="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="guests">人数</label>
+                        <input type="number" id="guests" min="1" max="20" value="2" required>
+                    </div>
+                    <button type="submit" class="btn-submit">提交预约</button>
+                </form>
+                <div class="contact-info">
+                    <div class="info-item">
+                        <i class="fas fa-phone-alt"></i>
+                        <span>010-12345678</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <span>北京市朝阳区 XX 街 88 号</span>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-clock"></i>
+                        <span>营业时间：11:00 - 21:00（周二店休）</span>
+                    </div>
+                    <div class="map-container">
+                        <iframe
+                            src="https://uri.amap.com/marker?position=116.397428,39.90923&name=豚骨屋&src=web"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== Footer ===== -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>豚骨屋</h4>
+                    <p>一碗入魂，骨汤匠心<br>每日现熬 · 定制口感</p>
+                </div>
+                <div>
+                    <h4>营业时间</h4>
+                    <ul>
+                        <li>周一、三、四、五、六、日</li>
+                        <li>11:00 - 14:30 · 17:00 - 21:00</li>
+                        <li style="margin-top:8px;color:rgba(240,240,240,0.45);">每周二店休</li>
+                    </ul>
+                </div>
+                <div>
+                    <h4>地址</h4>
+                    <p>北京市朝阳区 XX 街 88 号</p>
+                    <p style="margin-top:8px;">010-12345678</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2026 豚骨屋 Tonkotsu House. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===== Image Modal ===== -->
+    <div class="modal" id="imageModal" onclick="closeModal()">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <img id="modalImage" src="" alt="放大图片">
+    </div>
+
+    <script>
+        // ===== 配置 =====
+        // 在 https://sct.ftqq.com 登录后获取你的 SendKey，填到下面引号里
+        // SendKey 会暴露在网页源码中，但只能发消息不能收，对小店来说没问题
+        const SEND_KEY = 'SCT344580T8vnbt76NViCUfIxQKk0ZudeI';   // ← 把 SendKey 填在这里
+
+        // ===== Navbar scroll effect =====
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 60);
+        });
+
+        // ===== Hamburger toggle =====
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('active');
+            navLinks.classList.toggle('open');
+        });
+        navLinks.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('active');
+                navLinks.classList.remove('open');
+            });
+        });
+
+        // ===== Image Modal =====
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+
+        function openModal(imgEl) {
+            modalImg.src = imgEl.src;
+            modal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            modal.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+        });
+
+        // ===== 推送预约到微信（Server酱） =====
+        // 使用 Image 请求绕过 CORS 限制，兼容所有浏览器
+        function pushToWechat(data) {
+            const title = encodeURIComponent('🐷 豚骨屋新预约');
+            const content = encodeURIComponent(
+                `姓名：${data.name}\n电话：${data.phone}\n日期：${data.date}\n人数：${data.guests} 位`
+            );
+            new Image().src = `https://sctapi.ftqq.com/${SEND_KEY}.send?title=${title}&desp=${content}`;
+        }
+
+        document.getElementById('reservationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('.btn-submit');
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+
+            const data = {
+                name: document.getElementById('name').value.trim(),
+                phone: document.getElementById('phone').value.trim(),
+                date: document.getElementById('date').value,
+                guests: document.getElementById('guests').value
+            };
+
+            if (SEND_KEY) {
+                pushToWechat(data);
+            }
+
+            alert(`预约成功！我们会尽快联系您确认。\n\n姓名：${data.name}\n电话：${data.phone}\n日期：${data.date}\n人数：${data.guests} 位`);
+            this.reset();
+            btn.disabled = false;
+            btn.textContent = '提交预约';
+        });
+
+        // ===== 设置日期最小值为今天 =====
+        document.getElementById('date').min = new Date().toISOString().split('T')[0];
+    </script>
+</body>
+</html>
